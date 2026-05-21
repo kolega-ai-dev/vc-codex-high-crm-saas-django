@@ -1,0 +1,16 @@
+{% extends "crm/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{% if back_url %}<p class="lede"><a href="{{ back_url }}">Back</a></p>{% endif %}{% endblock %}
+{% block content %}
+<div class="panel form-card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "crm/_form_fields.html" %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn" href="{{ request.META.HTTP_REFERER|default:'/' }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

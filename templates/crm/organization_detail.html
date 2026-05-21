@@ -1,0 +1,188 @@
+{% extends "crm/base.html" %}
+{% block page_title %}{{ organization.name }}{% endblock %}
+{% block page_subtitle %}
+<p class="lede">{{ organization.plan.name }} · <span class="badge status-{{ organization.status }}">{{ organization.get_status_display }}</span> · Renewal {{ organization.renewal_date }}</p>
+{% endblock %}
+{% block content %}
+<div class="actions" style="margin-bottom:18px">
+  {% if can_manage %}<a class="btn" href="{% url 'organization_edit' organization.pk %}">Edit organization</a>{% endif %}
+  {% if can_manage %}<a class="btn btn-primary" href="{% url 'contact_invite' organization.pk %}">Invite contact</a>{% endif %}
+  {% if can_manage %}<a class="btn" href="{% url 'deal_create_for_org' organization.pk %}">New deal</a>{% endif %}
+  <a class="btn" href="{% url 'escalation_create_for_org' organization.pk %}">Open escalation</a>
+  {% if can_upload %}<a class="btn" href="{% url 'document_upload_for_org' organization.pk %}">Upload document</a>{% endif %}
+</div>
+
+<div class="grid grid-4" style="margin-bottom:18px">
+  <div class="metric"><div class="metric-label">Health score</div><div class="metric-value">{{ organization.health_score }}</div><span class="badge status-{{ organization.health_state }}">{{ organization.get_health_state_display }}</span></div>
+  <div class="metric"><div class="metric-label">Renewal in</div><div class="metric-value">{{ organization.days_to_renewal }}</div><div class="muted">days</div></div>
+  <div class="metric"><div class="metric-label">Billing contact</div><div class="metric-value" style="font-size:1rem">{{ organization.billing_contact_email }}</div></div>
+  <div class="metric"><div class="metric-label">Owner</div><div class="metric-value" style="font-size:1rem">{{ organization.owner.email }}</div></div>
+</div>
+
+{% if not customer_mode %}
+<section class="panel" style="margin-bottom:18px">
+  <div class="panel-header"><h2 class="panel-title">Internal risk assessment</h2></div>
+  <p>{{ organization.risk_notes|default:"No internal risk notes recorded."|linebreaksbr }}</p>
+</section>
+{% endif %}
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Contacts</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Permission</th><th></th></tr></thead>
+        <tbody>
+        {% for contact in contacts %}
+          <tr>
+            <td>{{ contact.name }}<div class="muted">{{ contact.title }}</div></td>
+            <td>{{ contact.email }}</td>
+            <td>{{ contact.get_permission_display }}</td>
+            <td>{% if can_manage %}<a class="btn btn-sm" href="{% url 'contact_edit' contact.pk %}">Edit</a>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No contacts yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Escalations</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Status</th><th>Severity</th></tr></thead>
+        <tbody>
+        {% for escalation in escalations %}
+          <tr>
+            <td><a href="{% url 'escalation_detail' escalation.pk %}">{{ escalation.title }}</a></td>
+            <td><span class="badge status-{{ escalation.status }}">{{ escalation.get_status_display }}</span></td>
+            <td><span class="badge status-{{ escalation.severity }}">{{ escalation.get_severity_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No escalations.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+{% if not customer_mode %}
+<section class="panel" style="margin-top:18px">
+  <div class="panel-header"><h2 class="panel-title">Deals and renewals</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Deal</th><th>Stage</th><th>Value</th><th>Close date</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for deal in deals %}
+        <tr>
+          <td>{{ deal.title }}<div class="muted">{{ deal.notes|truncatechars:90 }}</div></td>
+          <td><span class="badge status-{{ deal.stage }}">{{ deal.get_stage_display }}</span></td>
+          <td>${{ deal.value|floatformat:0 }}<div class="muted">{{ deal.probability }}% probability</div></td>
+          <td>{{ deal.close_date }}</td>
+          <td class="actions">
+            <a class="btn btn-sm" href="{% url 'deal_edit' deal.pk %}">Edit</a>
+            <form method="post" action="{% url 'deal_transition' deal.pk %}">
+              {% csrf_token %}
+              <label class="muted" for="stage-{{ deal.pk }}">Move</label>
+              <select class="form-select" id="stage-{{ deal.pk }}" name="stage">
+                <option value="qualified">Qualified</option><option value="proposal">Proposal</option><option value="negotiation">Negotiation</option><option value="closed_won">Closed won</option><option value="closed_lost">Closed lost</option><option value="renewal_pending">Renewal pending</option>
+              </select>
+              <button class="btn btn-sm" type="submit">Apply</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No deals or renewals recorded.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel" style="margin-top:18px">
+  <div class="panel-header"><h2 class="panel-title">Documents</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Title</th><th>Category</th><th>Visibility</th><th></th></tr></thead>
+      <tbody>
+      {% for doc in documents %}
+        <tr>
+          <td>{{ doc.title }}<div class="muted">{{ doc.original_filename }}</div></td>
+          <td>{{ doc.get_category_display }}</td>
+          <td><span class="badge status-{{ doc.visibility }}">{{ doc.get_visibility_display }}</span></td>
+          <td><a class="btn btn-sm" href="{% url 'document_download' doc.pk %}">Download</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">No documents visible to this role.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if can_integrations %}
+<div class="grid grid-2" style="margin-top:18px">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">API keys</h2><a class="btn btn-sm" href="{% url 'api_key_create' organization.pk %}">Create key</a></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Key</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for key in api_keys %}
+          <tr>
+            <td>{{ key.name }}<div class="muted">{{ key.scopes }}</div></td>
+            <td><span class="code">{{ key.masked }}</span></td>
+            <td><span class="badge status-{{ key.status }}">{{ key.get_status_display }}</span></td>
+            <td class="actions">
+              <form method="post" action="{% url 'api_key_rotate' key.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Rotate</button></form>
+              <form method="post" action="{% url 'api_key_revoke' key.pk %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Revoke</button></form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No API keys.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Webhooks</h2><a class="btn btn-sm" href="{% url 'webhook_create' organization.pk %}">Create webhook</a></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>URL</th><th>Events</th><th></th></tr></thead>
+        <tbody>
+        {% for webhook in webhooks %}
+          <tr>
+            <td>{{ webhook.name }}{% if not webhook.active %}<div><span class="badge status-neutral">Inactive</span></div>{% endif %}</td>
+            <td>{{ webhook.target_url }}</td>
+            <td>{{ webhook.events }}</td>
+            <td><form method="post" action="{% url 'webhook_test' webhook.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Test</button></form></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No webhooks.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endif %}
+
+{% if not customer_mode %}
+<section class="panel" style="margin-top:18px">
+  <div class="panel-header"><h2 class="panel-title">Activity</h2></div>
+  <div class="timeline">
+    {% for item in activity %}
+      <div class="timeline-item"><strong>{{ item.summary }}</strong><div class="muted">{{ item.action }} · {{ item.created_at }}{% if item.actor %} · {{ item.actor.email }}{% endif %}</div></div>
+    {% empty %}
+      <div class="empty">No audited activity for this organization.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

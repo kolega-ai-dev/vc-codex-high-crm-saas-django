@@ -1,0 +1,12 @@
+{% extends "crm/base.html" %}
+{% block page_title %}Profile{% endblock %}
+{% block page_subtitle %}<p class="lede">Update your account details and notification preference.</p>{% endblock %}
+{% block content %}
+<div class="panel form-card">
+  <form method="post">
+    {% csrf_token %}
+    {% include "crm/_form_fields.html" %}
+    <button class="btn btn-primary" type="submit">Update profile</button>
+  </form>
+</div>
+{% endblock %}

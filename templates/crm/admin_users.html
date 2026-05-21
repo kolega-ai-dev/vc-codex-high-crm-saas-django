@@ -1,0 +1,23 @@
+{% extends "crm/base.html" %}
+{% block page_title %}User management{% endblock %}
+{% block page_subtitle %}<p class="lede">Manage roles and account status without impersonation.</p>{% endblock %}
+{% block content %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>User</th><th>Role</th><th>Organization</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for user in users %}
+      <tr>
+        <td>{{ user.get_full_name|default:user.email }}<div class="muted">{{ user.email }}</div></td>
+        <td><span class="badge status-info">{{ user.profile.get_role_display }}</span></td>
+        <td>{% if user.profile.organization %}{{ user.profile.organization.name }}{% else %}<span class="muted">Staff</span>{% endif %}</td>
+        <td>{% if user.is_active %}<span class="badge status-success">Enabled</span>{% else %}<span class="badge status-danger">Disabled</span>{% endif %}</td>
+        <td><a class="btn btn-sm" href="{% url 'admin_user_edit' user.pk %}">Edit</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="empty">No users found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

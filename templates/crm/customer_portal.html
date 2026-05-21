@@ -1,0 +1,72 @@
+{% extends "crm/base.html" %}
+{% block page_title %}{{ organization.name }} portal{% endblock %}
+{% block page_subtitle %}<p class="lede">Shared organization profile, documents, open requests, and contacts.</p>{% endblock %}
+{% block content %}
+<div class="grid grid-4" style="margin-bottom:18px">
+  <div class="metric"><div class="metric-label">Plan</div><div class="metric-value">{{ organization.plan.name }}</div></div>
+  <div class="metric"><div class="metric-label">Status</div><div class="metric-value"><span class="badge status-{{ organization.status }}">{{ organization.get_status_display }}</span></div></div>
+  <div class="metric"><div class="metric-label">Health</div><div class="metric-value">{{ organization.health_score }}</div></div>
+  <div class="metric"><div class="metric-label">Renewal</div><div class="metric-value">{{ organization.renewal_date }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Visible escalations</h2>
+      <a class="btn btn-primary btn-sm" href="{% url 'escalation_create' %}">Open request</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Request</th><th>Status</th><th>Severity</th></tr></thead>
+        <tbody>
+        {% for escalation in escalations %}
+          <tr>
+            <td><a href="{% url 'escalation_detail' escalation.pk %}">{{ escalation.title }}</a><div class="muted">{{ escalation.customer_visible_summary|truncatechars:90 }}</div></td>
+            <td><span class="badge status-{{ escalation.status }}">{{ escalation.get_status_display }}</span></td>
+            <td><span class="badge status-{{ escalation.severity }}">{{ escalation.get_severity_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No support requests are open.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Shared documents</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Document</th><th>Category</th><th></th></tr></thead>
+        <tbody>
+        {% for doc in documents %}
+          <tr>
+            <td>{{ doc.title }}<div class="muted">{{ doc.original_filename }}</div></td>
+            <td>{{ doc.get_category_display }}</td>
+            <td><a class="btn btn-sm" href="{% url 'document_download' doc.pk %}">Download</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No shared documents yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:18px">
+  <div class="panel-header"><h2 class="panel-title">Organization contacts</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+      <tbody>
+      {% for contact in contacts %}
+        <tr><td>{{ contact.name }}</td><td>{{ contact.email }}</td><td>{{ contact.title }} · {{ contact.get_permission_display }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">No contacts are listed.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Customer Operations CRM{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if request.user.is_authenticated %}
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark">CO</span>
+        <span>Customer Ops CRM</span>
+      </a>
+      <div class="nav-section">Workspace</div>
+      {% if current_role == "customer_contact" %}
+        <a class="nav-link" href="{% url 'customer_portal' %}">Portal</a>
+      {% else %}
+        <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+        <a class="nav-link" href="{% url 'organization_list' %}">Organizations</a>
+      {% endif %}
+      <a class="nav-link" href="{% url 'escalation_queue' %}">Escalations</a>
+      <a class="nav-link" href="{% url 'document_list' %}">Documents</a>
+      {% if current_role != "customer_contact" %}
+        <a class="nav-link" href="{% url 'reports' %}">Reports</a>
+      {% endif %}
+      {% if current_role == "platform_admin" or current_role == "account_manager" %}
+        <a class="nav-link" href="{% url 'imports' %}">Imports</a>
+      {% endif %}
+      {% if current_role == "platform_admin" %}
+        <div class="nav-section">Admin</div>
+        <a class="nav-link" href="{% url 'admin_users' %}">Users</a>
+        <a class="nav-link" href="{% url 'admin_plans' %}">Plans</a>
+        <a class="nav-link" href="{% url 'audit_log' %}">Audit log</a>
+        <a class="nav-link" href="{% url 'admin:index' %}">Django admin</a>
+      {% endif %}
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">{% block page_title %}Customer Operations CRM{% endblock %}</h1>
+          {% block page_subtitle %}{% endblock %}
+        </div>
+        <div class="actions">
+          <a class="btn btn-sm" href="{% url 'notifications' %}">Notifications{% if unread_notifications %} · {{ unread_notifications|length }}{% endif %}</a>
+          <a class="btn btn-sm" href="{% url 'profile' %}">{{ request.user.email }}</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="btn btn-sm" type="submit">Log out</button>
+          </form>
+        </div>
+      </header>
+      <section class="page">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+{% else %}
+  {% block public_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

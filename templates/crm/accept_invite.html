@@ -1,0 +1,16 @@
+{% extends "crm/base.html" %}
+{% block title %}Accept invite{% endblock %}
+{% block public_content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="brand" style="color:var(--text)"><span class="brand-mark">CO</span><span>Customer Ops CRM</span></div>
+    <h1 class="page-title">Join {{ contact.organization.name }}</h1>
+    <p class="lede">Create your customer portal account for {{ contact.email }}.</p>
+    <form method="post" style="margin-top:18px">
+      {% csrf_token %}
+      {% include "crm/_form_fields.html" %}
+      <button class="btn btn-primary" type="submit">Create account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

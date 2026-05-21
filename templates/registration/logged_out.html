@@ -1,0 +1,10 @@
+{% extends "crm/base.html" %}
+{% block public_content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <h1 class="page-title">Signed out</h1>
+    <p class="lede">Your session has ended.</p>
+    <a class="btn btn-primary" href="{% url 'login' %}">Sign in again</a>
+  </div>
+</div>
+{% endblock %}

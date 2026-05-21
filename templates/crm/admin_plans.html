@@ -1,0 +1,30 @@
+{% extends "crm/base.html" %}
+{% block page_title %}Plan settings{% endblock %}
+{% block page_subtitle %}<p class="lede">Platform admins manage available customer plans and support tiers.</p>{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Create plan</h2></div>
+    <form method="post">
+      {% csrf_token %}
+      {% include "crm/_form_fields.html" %}
+      <button class="btn btn-primary" type="submit">Save plan</button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Current plans</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Monthly</th><th>Seats</th><th>Support</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for plan in plans %}
+          <tr><td>{{ plan.name }}</td><td>${{ plan.monthly_price }}</td><td>{{ plan.seats_included }}</td><td>{{ plan.support_tier }}</td><td>{% if plan.is_active %}<span class="badge status-success">Active</span>{% else %}<span class="badge status-neutral">Inactive</span>{% endif %}</td></tr>
+        {% empty %}
+          <tr><td colspan="5" class="empty">No plans configured.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

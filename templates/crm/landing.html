@@ -1,0 +1,15 @@
+{% extends "crm/base.html" %}
+{% block title %}Customer Operations CRM{% endblock %}
+{% block public_content %}
+<section class="hero">
+  <div class="hero-content">
+    <div class="brand" style="margin-bottom:28px"><span class="brand-mark">CO</span><span>Customer Ops CRM</span></div>
+    <h1>Customer Operations CRM</h1>
+    <p>Operate renewals, support escalations, customer documents, API access, and audit-ready account workflows from one secure workspace.</p>
+    <div class="actions" style="margin-top:26px">
+      <a class="btn btn-primary" href="{% url 'login' %}">Sign in</a>
+      <a class="btn" href="{% url 'password_reset' %}">Reset password</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

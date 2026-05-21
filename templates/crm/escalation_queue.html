@@ -1,0 +1,34 @@
+{% extends "crm/base.html" %}
+{% block page_title %}Escalation queue{% endblock %}
+{% block page_subtitle %}<p class="lede">Review assigned requests by severity, owner, status, and SLA-like age.</p>{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label for="q">Search</label><input class="form-control" id="q" name="q" value="{{ filters.q }}" placeholder="Title or summary"></div>
+  <div class="field"><label for="status">Status</label><select class="form-select" id="status" name="status"><option value="">Any</option>{% for value,label in statuses %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="severity">Severity</label><select class="form-select" id="severity" name="severity"><option value="">Any</option>{% for value,label in severities %}<option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="organization">Organization</label><select class="form-select" id="organization" name="organization"><option value="">Any visible</option>{% for org in organizations %}<option value="{{ org.pk }}">{{ org.name }}</option>{% endfor %}</select></div>
+  <div class="actions"><button class="btn btn-primary" type="submit">Filter</button><a class="btn" href="{% url 'escalation_queue' %}">Reset</a></div>
+</form>
+<div class="actions" style="margin-bottom:14px">
+  <a class="btn btn-primary" href="{% url 'escalation_create' %}">{% if current_role == "customer_contact" %}Open request{% else %}Open escalation{% endif %}</a>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Escalation</th><th>Organization</th><th>Severity</th><th>Status</th><th>Assigned</th><th>Age</th></tr></thead>
+    <tbody>
+    {% for escalation in escalations %}
+      <tr>
+        <td><a href="{% url 'escalation_detail' escalation.pk %}">{{ escalation.title }}</a><div class="muted">{{ escalation.customer_visible_summary|truncatechars:110 }}</div></td>
+        <td>{{ escalation.organization.name }}</td>
+        <td><span class="badge status-{{ escalation.severity }}">{{ escalation.get_severity_display }}</span></td>
+        <td><span class="badge status-{{ escalation.status }}">{{ escalation.get_status_display }}</span></td>
+        <td>{{ escalation.assigned_agent.email }}</td>
+        <td>{{ escalation.age_hours }}h</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="empty">No escalations match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

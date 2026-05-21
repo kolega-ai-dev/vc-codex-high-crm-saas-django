@@ -1,0 +1,66 @@
+{% extends "crm/base.html" %}
+{% block page_title %}{{ escalation.title }}{% endblock %}
+{% block page_subtitle %}
+<p class="lede">{{ escalation.organization.name }} · <span class="badge status-{{ escalation.severity }}">{{ escalation.get_severity_display }}</span> · <span class="badge status-{{ escalation.status }}">{{ escalation.get_status_display }}</span></p>
+{% endblock %}
+{% block content %}
+<div class="grid grid-3" style="margin-bottom:18px">
+  <div class="metric"><div class="metric-label">Assigned agent</div><div class="metric-value" style="font-size:1rem">{{ escalation.assigned_agent.email }}</div></div>
+  <div class="metric"><div class="metric-label">Age</div><div class="metric-value">{{ escalation.age_hours }}h</div></div>
+  <div class="metric"><div class="metric-label">Opened</div><div class="metric-value" style="font-size:1rem">{{ escalation.created_at }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Customer-visible summary</h2></div>
+    <p>{{ escalation.customer_visible_summary|linebreaksbr }}</p>
+  </section>
+  {% if not customer_mode %}
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Internal notes</h2></div>
+    <p>{{ escalation.internal_notes|default:"No internal notes."|linebreaksbr }}</p>
+  </section>
+  {% endif %}
+</div>
+
+{% if can_manage and allowed_statuses %}
+<section class="panel" style="margin-top:18px">
+  <div class="panel-header"><h2 class="panel-title">Workflow action</h2></div>
+  <form class="actions" method="post" action="{% url 'escalation_transition' escalation.pk %}">
+    {% csrf_token %}
+    <label for="status">Next status</label>
+    <select class="form-select" style="max-width:280px" id="status" name="status">
+      {% for status in allowed_statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Update status</button>
+  </form>
+</section>
+{% endif %}
+
+<div class="grid grid-2" style="margin-top:18px">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Timeline</h2></div>
+    <div class="timeline">
+      {% for comment in comments %}
+        <div class="timeline-item">
+          <strong>{{ comment.author.email }}</strong>
+          <span class="badge status-{{ comment.visibility }}">{{ comment.get_visibility_display }}</span>
+          <div>{{ comment.body|linebreaksbr }}</div>
+          <div class="muted">{{ comment.created_at }}</div>
+        </div>
+      {% empty %}
+        <div class="empty">No comments yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Add update</h2></div>
+    <form method="post">
+      {% csrf_token %}
+      {% include "crm/_form_fields.html" with form=comment_form %}
+      <button class="btn btn-primary" type="submit">Post update</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

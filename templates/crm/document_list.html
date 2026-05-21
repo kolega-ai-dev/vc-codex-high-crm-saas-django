@@ -1,0 +1,33 @@
+{% extends "crm/base.html" %}
+{% block page_title %}Documents{% endblock %}
+{% block page_subtitle %}<p class="lede">Upload, tag, filter, and download customer files according to visibility rules.</p>{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="field"><label for="organization">Organization</label><select class="form-select" id="organization" name="organization"><option value="">Any visible</option>{% for org in organizations %}<option value="{{ org.pk }}">{{ org.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="category">Category</label><select class="form-select" id="category" name="category"><option value="">Any</option>{% for value,label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+  {% if current_role != "customer_contact" %}<div class="field"><label for="visibility">Visibility</label><select class="form-select" id="visibility" name="visibility"><option value="">Any</option>{% for value,label in visibilities %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="actions"><button class="btn btn-primary" type="submit">Filter</button><a class="btn" href="{% url 'document_list' %}">Reset</a></div>
+</form>
+{% if current_role != "customer_contact" %}
+<div class="actions" style="margin-bottom:14px"><a class="btn btn-primary" href="{% url 'document_upload' %}">Upload document</a></div>
+{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Document</th><th>Organization</th><th>Category</th><th>Visibility</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>
+    {% for doc in documents %}
+      <tr>
+        <td>{{ doc.title }}<div class="muted">{{ doc.original_filename }} · {{ doc.size }} bytes</div></td>
+        <td>{{ doc.organization.name }}</td>
+        <td>{{ doc.get_category_display }}</td>
+        <td><span class="badge status-{{ doc.visibility }}">{{ doc.get_visibility_display }}</span></td>
+        <td>{{ doc.created_at }}<div class="muted">{{ doc.uploaded_by.email }}</div></td>
+        <td><a class="btn btn-sm" href="{% url 'document_download' doc.pk %}">Download</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="empty">No documents are visible for these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

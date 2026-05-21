@@ -1,0 +1,60 @@
+{% extends "crm/base.html" %}
+{% block page_title %}Reports{% endblock %}
+{% block page_subtitle %}<p class="lede">Filtered operational reports with audited CSV exports.</p>{% endblock %}
+{% block content %}
+<div class="actions" style="margin-bottom:18px">
+  {% if current_role != "support_agent" %}<a class="btn btn-primary" href="{% url 'report_export' 'renewals' %}">Export renewal risk</a>{% endif %}
+  <a class="btn" href="{% url 'report_export' 'health' %}">Export customer health</a>
+  <a class="btn" href="{% url 'report_export' 'escalations' %}">Export escalations</a>
+</div>
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Renewal risk accounts</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Organization</th><th>Renewal</th><th>Health</th></tr></thead>
+        <tbody>
+        {% for org in renewal_risk %}
+          <tr><td><a href="{{ org.get_absolute_url }}">{{ org.name }}</a></td><td>{{ org.renewal_date }}<div class="muted">{{ org.days_to_renewal }} days</div></td><td><span class="badge status-{{ org.health_state }}">{{ org.get_health_state_display }}</span></td></tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No renewal risk accounts in scope.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Customer health</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Organization</th><th>Status</th><th>Score</th></tr></thead>
+        <tbody>
+        {% for org in health %}
+          <tr><td><a href="{{ org.get_absolute_url }}">{{ org.name }}</a></td><td><span class="badge status-{{ org.status }}">{{ org.get_status_display }}</span></td><td>{{ org.health_score }} · {{ org.get_health_state_display }}</td></tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No health records in scope.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:18px">
+  <div class="panel-header"><h2 class="panel-title">Active escalation report</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Escalation</th><th>Organization</th><th>Severity</th><th>Status</th><th>Agent</th></tr></thead>
+      <tbody>
+      {% for escalation in escalations %}
+        <tr><td><a href="{% url 'escalation_detail' escalation.pk %}">{{ escalation.title }}</a></td><td>{{ escalation.organization.name }}</td><td><span class="badge status-{{ escalation.severity }}">{{ escalation.get_severity_display }}</span></td><td><span class="badge status-{{ escalation.status }}">{{ escalation.get_status_display }}</span></td><td>{{ escalation.assigned_agent.email }}</td></tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No active escalations in scope.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

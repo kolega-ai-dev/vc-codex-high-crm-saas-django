@@ -1,0 +1,27 @@
+{% extends "crm/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block public_content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="brand" style="color:var(--text)"><span class="brand-mark">CO</span><span>Customer Ops CRM</span></div>
+    <h1 class="page-title">Sign in</h1>
+    <p class="lede">Use one of the seeded demo accounts or an accepted customer invite.</p>
+    {% if form.errors %}<div class="alert alert-danger">The email and password combination was not recognized.</div>{% endif %}
+    <form method="post" style="margin-top:18px">
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">Email</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <a class="btn" href="{% url 'password_reset' %}">Reset password</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

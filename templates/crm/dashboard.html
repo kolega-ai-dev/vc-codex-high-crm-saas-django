@@ -1,0 +1,112 @@
+{% extends "crm/base.html" %}
+{% block page_title %}
+{% if role == "platform_admin" %}Platform dashboard{% elif role == "account_manager" %}Account manager dashboard{% else %}Support dashboard{% endif %}
+{% endblock %}
+{% block page_subtitle %}<p class="lede">Operational health, renewal risk, active workflow, and recent audited activity.</p>{% endblock %}
+{% block content %}
+<div class="grid grid-4" style="margin-bottom:18px">
+  {% if role == "platform_admin" %}
+    <div class="metric"><div class="metric-label">Organizations</div><div class="metric-value">{{ organization_count }}</div></div>
+    <div class="metric"><div class="metric-label">Users</div><div class="metric-value">{{ user_count }}</div></div>
+    <div class="metric"><div class="metric-label">Plans</div><div class="metric-value">{{ plan_count }}</div></div>
+    <div class="metric"><div class="metric-label">Audit events</div><div class="metric-value">{{ audit_count }}</div></div>
+  {% elif role == "account_manager" %}
+    <div class="metric"><div class="metric-label">Assigned accounts</div><div class="metric-value">{{ owned_count }}</div></div>
+    <div class="metric"><div class="metric-label">Pipeline value</div><div class="metric-value">${{ pipeline_value|floatformat:0 }}</div></div>
+    <div class="metric"><div class="metric-label">Renewal risks</div><div class="metric-value">{{ renewal_risk|length }}</div></div>
+    <div class="metric"><div class="metric-label">Open escalations</div><div class="metric-value">{{ open_escalations|length }}</div></div>
+  {% else %}
+    <div class="metric"><div class="metric-label">Assigned escalations</div><div class="metric-value">{{ assigned_count }}</div></div>
+    <div class="metric"><div class="metric-label">Critical</div><div class="metric-value">{{ critical_count }}</div></div>
+    <div class="metric"><div class="metric-label">Customer accounts</div><div class="metric-value">{{ organizations|length }}</div></div>
+    <div class="metric"><div class="metric-label">Queue age focus</div><div class="metric-value">SLA</div></div>
+  {% endif %}
+</div>
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Renewal risk</h2>
+      <a class="btn btn-sm" href="{% url 'report_export' 'renewals' %}">Export CSV</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Organization</th><th>Health</th><th>Renewal</th></tr></thead>
+        <tbody>
+        {% for org in renewal_risk %}
+          <tr>
+            <td><a href="{{ org.get_absolute_url }}">{{ org.name }}</a><div class="muted">{{ org.plan.name }}</div></td>
+            <td><span class="badge status-{{ org.health_state }}">{{ org.get_health_state_display }}</span></td>
+            <td>{{ org.renewal_date }}<div class="muted">{{ org.days_to_renewal }} days</div></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No renewal risks in your visible accounts.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Open escalations</h2>
+      <a class="btn btn-sm" href="{% url 'escalation_queue' %}">Open queue</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Escalation</th><th>Status</th><th>Age</th></tr></thead>
+        <tbody>
+        {% for escalation in open_escalations %}
+          <tr>
+            <td><a href="{% url 'escalation_detail' escalation.pk %}">{{ escalation.title }}</a><div class="muted">{{ escalation.organization.name }}</div></td>
+            <td><span class="badge status-{{ escalation.status }}">{{ escalation.get_status_display }}</span></td>
+            <td>{{ escalation.age_hours }}h</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No open escalations.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px">
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Assigned organizations</h2>
+      <a class="btn btn-sm" href="{% url 'organization_list' %}">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Status</th><th>Owner</th></tr></thead>
+        <tbody>
+        {% for org in organizations %}
+          <tr>
+            <td><a href="{{ org.get_absolute_url }}">{{ org.name }}</a><div class="muted">{{ org.billing_contact_email }}</div></td>
+            <td><span class="badge status-{{ org.status }}">{{ org.get_status_display }}</span></td>
+            <td>{{ org.owner.email }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="empty">No organizations are visible for this role yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Recent activity</h2></div>
+    <div class="timeline">
+      {% for item in recent_activity %}
+        <div class="timeline-item">
+          <strong>{{ item.summary }}</strong>
+          <div class="muted">{{ item.action }} · {{ item.created_at }}{% if item.actor %} · {{ item.actor.email }}{% endif %}</div>
+        </div>
+      {% empty %}
+        <div class="empty">No recent audited activity.</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "crm/base.html" %}
+{% block page_title %}CSV imports{% endblock %}
+{% block page_subtitle %}<p class="lede">Import organizations or contacts. Each batch records a summary and audit event.</p>{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Upload CSV</h2></div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "crm/_form_fields.html" %}
+      <button class="btn btn-primary" type="submit">Import</button>
+    </form>
+    <p class="help">Contact CSV headers: organization,email,name,phone,title,permission. Organization CSV headers: name,plan,status,owner_email,renewal_date,billing_contact_email,health_score,health_state,risk_notes.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">Recent batches</h2></div>
+    <div class="timeline">
+      {% for batch in batches %}
+        <div class="timeline-item">
+          <strong>{{ batch.get_import_type_display }} · {{ batch.filename }}</strong>
+          <div class="muted">{{ batch.total_rows }} rows · {{ batch.error_rows }} errors · {{ batch.uploaded_by.email }} · {{ batch.created_at }}</div>
+          <div>{{ batch.summary|linebreaksbr }}</div>
+        </div>
+      {% empty %}
+        <div class="empty">No imports have run.</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "crm/base.html" %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_subtitle %}<p class="lede">Workflow events and renewal reminders for your account.</p>{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="timeline">
+    {% for item in notifications %}
+      <div class="timeline-item">
+        <div class="split">
+          <div>
+            <strong>{{ item.title }}</strong>
+            <div>{{ item.body }}</div>
+            <div class="muted">{{ item.created_at }}{% if item.organization %} · {{ item.organization.name }}{% endif %}</div>
+          </div>
+          {% if item.unread %}
+            <form method="post" action="{% url 'notification_read' item.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm" type="submit">Mark read</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty">No notifications.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
